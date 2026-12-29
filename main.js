@@ -5,6 +5,7 @@ const partiesRepo = require('./db/parties');
 const projectsRepo = require('./db/projects');
 const ledgerRepo = require('./db/ledger');
 const vouchersRepo = require('./db/vouchers');
+const dashboardRepo = require('./db/dashboard');
 
 let db;
 
@@ -31,6 +32,9 @@ app.whenReady().then(() => {
     path: db.name,
     tables: db.prepare("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").pluck().get(),
   }));
+
+  const dashboard = dashboardRepo(db);
+  ipcMain.handle('dashboard:summary', () => dashboard.summary());
 
   const parties = partiesRepo(db);
   ipcMain.handle('parties:list', () => parties.list());

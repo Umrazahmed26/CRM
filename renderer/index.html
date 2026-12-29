@@ -20,11 +20,33 @@
 </head>
 <body>
   <nav>
+    <button id="nav-dashboard">Dashboard</button>
     <button id="nav-parties">Parties</button>
     <button id="nav-projects">Projects</button>
     <button id="nav-ledger">Ledger</button>
   </nav>
   <main>
+    <section id="dashboard" hidden>
+      <h2>Dashboard</h2>
+      <p class="error" id="dashboard-error" role="alert"></p>
+      <p>Cash in hand / bank (received minus paid): <strong id="dashboard-cash"></strong></p>
+      <h3>Outstanding dues per client</h3>
+      <table>
+        <thead><tr><th>Client</th><th>Contract value</th><th>Received (net)</th><th>Outstanding</th></tr></thead>
+        <tbody id="dashboard-clients"></tbody>
+      </table>
+      <h3>Outstanding payables per vendor</h3>
+      <table>
+        <thead><tr><th>Vendor</th><th>Agreed amount</th><th>Paid (net)</th><th>Outstanding</th></tr></thead>
+        <tbody id="dashboard-vendors"></tbody>
+      </table>
+      <p>Agreed amount is the total of the vendor's "Agreed rate" values on projects. "Unknown" means a project link has no amount set.</p>
+      <h3>Project-wise profitability</h3>
+      <table>
+        <thead><tr><th>Project</th><th>Received</th><th>Paid</th><th>Net</th></tr></thead>
+        <tbody id="dashboard-projects"></tbody>
+      </table>
+    </section>
     <section id="parties" hidden>
       <h2 id="party-heading">Add party</h2>
       <form id="party-form">
@@ -153,6 +175,7 @@
   </main>
   <footer id="db-status"></footer>
   <script src="renderer.js"></script>
+  <script src="dashboard.js"></script>
   <script src="parties.js"></script>
   <script src="projects.js"></script>
   <script src="ledger.js"></script>
