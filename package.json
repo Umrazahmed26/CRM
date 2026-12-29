@@ -10,6 +10,7 @@
   "dependencies": {
     "better-sqlite3": "^13.2.0",
     "electron": "^45.8.2",
+    "nodemailer": "^11.4.1",
     "pdfkit": "^0.21.0"
   }
 }

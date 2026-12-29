@@ -1,13 +1,26 @@
 const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const nodemailer = require('nodemailer');
 const initDb = require('./db/init');
 const partiesRepo = require('./db/parties');
 const projectsRepo = require('./db/projects');
 const ledgerRepo = require('./db/ledger');
 const vouchersRepo = require('./db/vouchers');
 const dashboardRepo = require('./db/dashboard');
+const { emailWorker } = require('./db/notifications');
+
+const EMAIL_INTERVAL_MS = 3 * 60 * 1000;
 
 let db;
+
+// A second copy of the app would run a second email worker and send messages twice.
+const firstInstance = app.requestSingleInstanceLock();
+if (!firstInstance) app.quit();
+app.on('second-instance', () => {
+  const [win] = BrowserWindow.getAllWindows();
+  if (win?.isMinimized()) win.restore();
+  win?.focus();
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -19,6 +32,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!firstInstance) return;
   try {
     db = initDb(app.getPath('userData'));
   } catch (err) {
@@ -75,6 +89,17 @@ app.whenReady().then(() => {
     const error = await shell.openPath(await vouchers.pdfFor(entryId));
     if (error) throw new Error(error);
   });
+
+  const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
+  if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+    const transport = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+    const run = emailWorker(db, { transport, from: GMAIL_USER, vouchers });
+    const tick = () => run().catch((err) => console.error('Email worker failed:', err));
+    tick();
+    setInterval(tick, EMAIL_INTERVAL_MS);
+  } else {
+    console.warn('Email is off: set GMAIL_USER and GMAIL_APP_PASSWORD. Messages stay pending.');
+  }
 
   createWindow();
 });

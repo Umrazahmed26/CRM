@@ -1,4 +1,5 @@
 const vouchers = require('./vouchers');
+const notifications = require('./notifications');
 
 const MODES = ['cash', 'bank_transfer', 'cheque', 'upi', 'other'];
 
@@ -47,6 +48,7 @@ module.exports = (db) => {
     const { lastInsertRowid } = insert.run(entry);
     rebalance.run(entry.party_id);
     vouchers.create(db, lastInsertRowid);
+    notifications.queue(db, lastInsertRowid);
     return lastInsertRowid;
   });
 
