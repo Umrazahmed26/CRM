@@ -21,8 +21,8 @@
     const entries = await window.api.ledger.list(Object.fromEntries(new FormData(filters)));
     $('ledger-rows').replaceChildren(...entries.map((e) => ui.row([
       e.entry_date, e.entry_type, e.amount.toFixed(2), e.party_name, e.project_name, e.category,
-      e.payment_mode, e.reference_no, e.notes, e.running_balance.toFixed(2),
-    ])));
+      e.payment_mode, e.reference_no, e.notes, e.running_balance?.toFixed(2),
+    ], ui.button('View Voucher', () => run(() => window.api.ledger.viewVoucher(e.id))))));
   }
 
   async function load() {
@@ -39,9 +39,10 @@
     const save = $('ledger-save');
     save.disabled = true; // a double click must not record the payment twice
     await run(async () => {
-      await window.api.ledger.add(Object.fromEntries(new FormData(form)));
+      const warning = await window.api.ledger.add(Object.fromEntries(new FormData(form)));
       resetForm();
       await loadEntries();
+      if (warning) $('ledger-error').textContent = warning;
     });
     save.disabled = false;
   });

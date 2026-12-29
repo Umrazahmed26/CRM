@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('api', {
   ledger: {
     list: (filters) => ipcRenderer.invoke('ledger:list', filters),
     add: (entry) => ipcRenderer.invoke('ledger:add', entry),
+    viewVoucher: (entryId) => ipcRenderer.invoke('vouchers:open', entryId),
   },
   projects: {
     list: () => ipcRenderer.invoke('projects:list'),

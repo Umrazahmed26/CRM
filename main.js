@@ -1,9 +1,10 @@
 const path = require('node:path');
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const initDb = require('./db/init');
 const partiesRepo = require('./db/parties');
 const projectsRepo = require('./db/projects');
 const ledgerRepo = require('./db/ledger');
+const vouchersRepo = require('./db/vouchers');
 
 let db;
 
@@ -55,7 +56,21 @@ app.whenReady().then(() => {
 
   const ledger = ledgerRepo(db);
   ipcMain.handle('ledger:list', (_event, filters) => ledger.list(filters));
-  ipcMain.handle('ledger:add', (_event, entry) => ledger.add(entry));
+  const vouchers = vouchersRepo(db, path.join(app.getPath('userData'), 'vouchers'));
+  ipcMain.handle('ledger:add', async (_event, entry) => {
+    const id = ledger.add(entry);
+    // The entry is already saved: a PDF failure must not look like a failed save.
+    try {
+      await vouchers.pdfFor(id);
+    } catch (err) {
+      return `Entry saved, but the voucher PDF failed: ${err.message} Use View Voucher to try again.`;
+    }
+  });
+  // The renderer sends only an entry id, never a file path.
+  ipcMain.handle('vouchers:open', async (_event, entryId) => {
+    const error = await shell.openPath(await vouchers.pdfFor(entryId));
+    if (error) throw new Error(error);
+  });
 
   createWindow();
 });

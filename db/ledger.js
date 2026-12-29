@@ -1,3 +1,5 @@
+const vouchers = require('./vouchers');
+
 const MODES = ['cash', 'bank_transfer', 'cheque', 'upi', 'other'];
 
 const text = (value) => String(value ?? '').trim() || null;
@@ -42,12 +44,14 @@ module.exports = (db) => {
     WHERE ledger_entries.id = t.id`);
 
   const add = db.transaction((entry) => {
-    insert.run(entry);
+    const { lastInsertRowid } = insert.run(entry);
     rebalance.run(entry.party_id);
+    vouchers.create(db, lastInsertRowid);
+    return lastInsertRowid;
   });
 
   return {
-    add: (input) => { add(clean(input)); },
+    add: (input) => add(clean(input)), // returns the new entry's id
 
     list: (filters) => db.prepare(`
       SELECT l.*, p.name AS party_name, pr.name AS project_name
