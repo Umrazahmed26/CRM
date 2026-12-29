@@ -22,7 +22,7 @@
   <nav>
     <button id="nav-parties">Parties</button>
     <button id="nav-projects">Projects</button>
-    <button>Ledger</button>
+    <button id="nav-ledger">Ledger</button>
   </nav>
   <main>
     <section id="parties" hidden>
@@ -106,10 +106,55 @@
         </table>
       </div>
     </section>
+    <section id="ledger" hidden>
+      <h2>Add ledger entry</h2>
+      <form id="ledger-form">
+        <label>Type *
+          <select name="entry_type" required>
+            <option value="">Choose type</option>
+            <option value="credit">credit (received)</option>
+            <option value="debit">debit (paid)</option>
+          </select>
+        </label>
+        <label>Amount * <input name="amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Party * <select name="party_id" required></select></label>
+        <label>Project <select name="project_id"></select></label>
+        <label>Category <input name="category"></label>
+        <label>Payment mode
+          <select name="payment_mode">
+            <option value="">Not set</option>
+            <option value="cash">cash</option>
+            <option value="bank_transfer">bank_transfer</option>
+            <option value="cheque">cheque</option>
+            <option value="upi">upi</option>
+            <option value="other">other</option>
+          </select>
+        </label>
+        <label>Reference no <input name="reference_no"></label>
+        <label>Entry date * <input name="entry_date" type="date" required></label>
+        <label>Notes <textarea name="notes"></textarea></label>
+        <div><button id="ledger-save">Save</button></div>
+      </form>
+      <p class="error" id="ledger-error" role="alert"></p>
+      <form id="ledger-filters">
+        <label>Filter by party <select name="party_id"></select></label>
+        <label>Filter by project <select name="project_id"></select></label>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Type</th><th>Amount</th><th>Party</th><th>Project</th><th>Category</th>
+            <th>Mode</th><th>Reference</th><th>Notes</th><th>Party balance</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-rows"></tbody>
+      </table>
+    </section>
   </main>
   <footer id="db-status"></footer>
   <script src="renderer.js"></script>
   <script src="parties.js"></script>
   <script src="projects.js"></script>
+  <script src="ledger.js"></script>
 </body>
 </html>

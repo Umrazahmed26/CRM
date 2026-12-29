@@ -3,6 +3,7 @@ const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const initDb = require('./db/init');
 const partiesRepo = require('./db/parties');
 const projectsRepo = require('./db/projects');
+const ledgerRepo = require('./db/ledger');
 
 let db;
 
@@ -51,6 +52,10 @@ app.whenReady().then(() => {
   ipcMain.handle('projects:parties', (_event, projectId) => projects.parties(projectId));
   ipcMain.handle('projects:addParty', (_event, projectId, link) => projects.addParty(projectId, link));
   ipcMain.handle('projects:removeParty', (_event, linkId) => projects.removeParty(linkId));
+
+  const ledger = ledgerRepo(db);
+  ipcMain.handle('ledger:list', (_event, filters) => ledger.list(filters));
+  ipcMain.handle('ledger:add', (_event, entry) => ledger.add(entry));
 
   createWindow();
 });

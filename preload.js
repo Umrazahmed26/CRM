@@ -8,6 +8,10 @@ contextBridge.exposeInMainWorld('api', {
     save: (id, party) => ipcRenderer.invoke('parties:save', id, party),
     remove: (id) => ipcRenderer.invoke('parties:remove', id),
   },
+  ledger: {
+    list: (filters) => ipcRenderer.invoke('ledger:list', filters),
+    add: (entry) => ipcRenderer.invoke('ledger:add', entry),
+  },
   projects: {
     list: () => ipcRenderer.invoke('projects:list'),
     save: (id, project) => ipcRenderer.invoke('projects:save', id, project),

@@ -18,7 +18,7 @@ window.ui = {
   row(values, ...buttons) {
     const row = document.createElement('tr');
     for (const value of values) row.insertCell().textContent = value ?? '';
-    row.insertCell().append(...buttons);
+    if (buttons.length) row.insertCell().append(...buttons);
     return row;
   },
   // Runs an async action and shows any failure in errorBox.
