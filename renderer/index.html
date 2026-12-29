@@ -9,18 +9,59 @@
     nav { width: 200px; padding: 16px; background: #1f2937; display: flex; flex-direction: column; gap: 4px; }
     nav button { padding: 10px; border: 0; border-radius: 4px; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
     nav button:hover { background: #374151; }
-    main { flex: 1; padding: 16px; }
+    main { flex: 1; padding: 16px 16px 40px; overflow: auto; }
+    #party-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    #party-form label { display: flex; flex-direction: column; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #d1d5db; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .error { color: #b91c1c; }
     footer { position: fixed; right: 12px; bottom: 8px; font-size: 12px; color: #6b7280; }
   </style>
 </head>
 <body>
   <nav>
-    <button>Parties</button>
+    <button id="nav-parties">Parties</button>
     <button>Projects</button>
     <button>Ledger</button>
   </nav>
-  <main></main>
+  <main>
+    <section id="parties" hidden>
+      <h2 id="party-heading">Add party</h2>
+      <form id="party-form">
+        <label>Name * <input name="name" required></label>
+        <label>Type *
+          <select name="type">
+            <option value="client">client</option>
+            <option value="vendor">vendor</option>
+            <option value="other">other</option>
+          </select>
+        </label>
+        <label>Category <input name="category"></label>
+        <label>Phone <input name="phone" type="tel"></label>
+        <label>WhatsApp number <input name="whatsapp_number" type="tel"></label>
+        <label>Email <input name="email" type="email"></label>
+        <label>GSTIN <input name="gstin"></label>
+        <label>Address <textarea name="address"></textarea></label>
+        <label>Notes <textarea name="notes"></textarea></label>
+        <div>
+          <button>Save</button>
+          <button type="button" id="party-cancel">Cancel</button>
+        </div>
+      </form>
+      <p class="error" id="party-error" role="alert"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Type</th><th>Category</th><th>Phone</th><th>WhatsApp</th>
+            <th>Email</th><th>GSTIN</th><th>Address</th><th>Notes</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="party-rows"></tbody>
+      </table>
+    </section>
+  </main>
   <footer id="db-status"></footer>
   <script src="renderer.js"></script>
+  <script src="parties.js"></script>
 </body>
 </html>

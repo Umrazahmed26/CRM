@@ -1,6 +1,7 @@
 const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const initDb = require('./db/init');
+const partiesRepo = require('./db/parties');
 
 let db;
 
@@ -27,6 +28,21 @@ app.whenReady().then(() => {
     path: db.name,
     tables: db.prepare("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").pluck().get(),
   }));
+
+  const parties = partiesRepo(db);
+  ipcMain.handle('parties:list', () => parties.list());
+  ipcMain.handle('parties:save', (_event, id, party) => parties.save(id, party));
+  // Native dialog: window.confirm() in Electron on Windows can leave inputs unfocusable.
+  ipcMain.handle('parties:remove', async (event, id) => {
+    const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
+      type: 'warning',
+      message: 'Delete this party? This cannot be undone.',
+      buttons: ['Cancel', 'Delete'],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (response === 1) parties.remove(id);
+  });
 
   createWindow();
 });
