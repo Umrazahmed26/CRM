@@ -2,6 +2,7 @@ const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const initDb = require('./db/init');
 const partiesRepo = require('./db/parties');
+const projectsRepo = require('./db/projects');
 
 let db;
 
@@ -43,6 +44,13 @@ app.whenReady().then(() => {
     });
     if (response === 1) parties.remove(id);
   });
+
+  const projects = projectsRepo(db);
+  ipcMain.handle('projects:list', () => projects.list());
+  ipcMain.handle('projects:save', (_event, id, project) => projects.save(id, project));
+  ipcMain.handle('projects:parties', (_event, projectId) => projects.parties(projectId));
+  ipcMain.handle('projects:addParty', (_event, projectId, link) => projects.addParty(projectId, link));
+  ipcMain.handle('projects:removeParty', (_event, linkId) => projects.removeParty(linkId));
 
   createWindow();
 });

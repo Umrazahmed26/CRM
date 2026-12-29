@@ -8,4 +8,11 @@ contextBridge.exposeInMainWorld('api', {
     save: (id, party) => ipcRenderer.invoke('parties:save', id, party),
     remove: (id) => ipcRenderer.invoke('parties:remove', id),
   },
+  projects: {
+    list: () => ipcRenderer.invoke('projects:list'),
+    save: (id, project) => ipcRenderer.invoke('projects:save', id, project),
+    parties: (projectId) => ipcRenderer.invoke('projects:parties', projectId),
+    addParty: (projectId, link) => ipcRenderer.invoke('projects:addParty', projectId, link),
+    removeParty: (linkId) => ipcRenderer.invoke('projects:removeParty', linkId),
+  },
 });
