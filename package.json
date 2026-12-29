@@ -1,0 +1,13 @@
+{
+  "name": "construction-crm",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "electron": "^45.8.2"
+  }
+}
